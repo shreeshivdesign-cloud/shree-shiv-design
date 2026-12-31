@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fee Status - Shree Shiv Design Gallery</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 30px 15px; }
+    .card { background: #fff; padding: 24px 20px; border-radius: 14px; max-width: 390px; margin: auto; box-shadow: 0 4px 14px rgba(0,0,0,0.1); text-align: center; }
+    h2 { color: #1A365D; margin: 0 0 6px; font-size: 20px; }
+    p { color: #666; font-size: 13px; margin: 0 0 14px; }
+    input { width: 100%; padding: 12px; font-size: 16px; border: 1.5px solid #ccc; border-radius: 8px; box-sizing: border-box; text-align: center; }
+    .btn { width: 100%; padding: 12px; margin-top: 12px; background: #1A73E8; color: #fff; font-size: 15px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; display: block; box-sizing: border-box; }
+    .btn-pay { background: #137333; margin-top: 14px; }
+    #resultBox { display: none; margin-top: 18px; text-align: left; background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0; }
+    .row { display: flex; justify-content: space-between; margin: 8px 0; font-size: 15px; }
+    .badge-done { display: inline-block; background: #e6f4ea; color: #137333; font-weight: bold; padding: 5px 10px; border-radius: 6px; font-size: 13px; }
+    .badge-due { display: inline-block; background: #fce8e6; color: #d93025; font-weight: bold; padding: 5px 10px; border-radius: 6px; font-size: 13px; }
+    #errorMsg { display: none; color: #d93025; margin-top: 12px; font-size: 14px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Shree Shiv Design Gallery</h2>
+    <p>Read-Only Fee Status</p>
+
+    <input type="tel" id="phoneInput" placeholder="10-digit mobile number" maxlength="10">
+    <button class="btn" onclick="checkStatus()">Check Status</button>
+
+    <div id="errorMsg"></div>
+
+    <div id="resultBox">
+      <div class="row"><span>Student:</span> <strong id="rName"></strong></div>
+      <div class="row"><span>Course Fee:</span> <strong id="rCourse"></strong></div>
+      <div class="row"><span>Total Paid:</span> <strong id="rPaid" style="color:#137333;"></strong></div>
+      <div class="row"><span>Pending Balance:</span> <strong id="rDue"></strong></div>
+      <div class="row"><span>Status:</span> <span id="rStatus"></span></div>
+      <a id="payBtn" class="btn btn-pay" href="./index.html">Pay Remaining Fee</a>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "YOUR_WEB_APP_URL_HERE";
+
+    function checkStatus() {
+      const phone = document.getElementById("phoneInput").value.replace(/\D/g, "");
+      const err = document.getElementById("errorMsg");
+      const box = document.getElementById("resultBox");
+      err.style.display = "none";
+      box.style.display = "none";
+
+      if (phone.length !== 10) {
+        err.innerText = "Enter a valid 10-digit number.";
+        err.style.display = "block";
+        return;
+      }
+
+      fetch(`${SCRIPT_URL}?phone=${phone}`)
+        .then(r => r.json())
+        .then(d => {
+          if (!d.found) {
+            err.innerText = "No record found for this number.";
+            err.style.display = "block";
+            return;
+          }
+
+          document.getElementById("rName").innerText = d.name;
+          document.getElementById("rCourse").innerText = "₹" + d.courseFee;
+          document.getElementById("rPaid").innerText = "₹" + d.totalPaid;
+          document.getElementById("rDue").innerText = "₹" + d.balanceDue;
+
+          const badge = document.getElementById("rStatus");
+          const payBtn = document.getElementById("payBtn");
+
+          if (Number(d.balanceDue) <= 0) {
+            badge.className = "badge-done";
+            badge.innerText = "FEE COMPLETED";
+            payBtn.style.display = "none";
+          } else {
+            badge.className = "badge-due";
+            badge.innerText = "PENDING";
+            payBtn.style.display = "block";
+          }
+
+          box.style.display = "block";
+        })
+        .catch(() => {
+          err.innerText = "Unable to load status.";
+          err.style.display = "block";
+        });
+    }
+  </script>
+</body>
+</html>
